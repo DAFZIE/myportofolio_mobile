@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/assignment-9-education]
   pull_request:
   workflow_dispatch:
 

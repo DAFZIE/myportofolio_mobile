@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/menu.dart';
 import '../screens/education_form.dart';
+import '../screens/education_list_screen.dart';
 import '../screens/project_form.dart';
 import '../screens/project_list_screen.dart';
 import '../services/auth_state.dart';
@@ -80,8 +81,22 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.school_outlined),
+            title: const Text('Lihat Pendidikan'),
+            onTap: () => _replacePage(context, const EducationListScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.school_outlined),
             title: const Text('Tambah Pendidikan'),
-            onTap: () => _replacePage(context, const EducationFormPage()),
+            onTap: () async {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              if (!await ensureLoggedIn(context) || !context.mounted) return;
+              navigator.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EducationFormPage(),
+                ),
+              );
+            },
           ),
           ListTile(
             leading: Icon(isLoggedIn ? Icons.logout : Icons.login),
