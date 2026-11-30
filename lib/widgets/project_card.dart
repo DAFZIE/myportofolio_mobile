@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/menu.dart';
 import '../screens/education_form.dart';
+import '../screens/education_list_screen.dart';
 import '../screens/project_form.dart';
 import '../screens/project_list_screen.dart';
 import '../services/auth_state.dart';
@@ -51,10 +52,18 @@ class ItemCard extends StatelessWidget {
               await ensureLoggedIn(context);
             }
           } else if (item.name == 'Tambah Pendidikan') {
+            if (!await ensureLoggedIn(context) || !context.mounted) return;
             Navigator.push(
               context,
               MaterialPageRoute<void>(
                 builder: (_) => const EducationFormPage(),
+              ),
+            );
+          } else if (item.name == 'Lihat Pendidikan') {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const EducationListScreen(),
               ),
             );
           }
