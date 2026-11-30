@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/project.dart';
+import '../models/education.dart';
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -58,6 +59,33 @@ class ApiClient {
     );
   }
 
+  Future<List<Education>> getEducations() async {
+    final response = await _client
+        .get(_uri('/api/v1/education/'), headers: _headers())
+        .timeout(_timeout);
+    _ensureSuccess(response);
+    return (jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>)
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+  }) async {
+    final response = await _client
+        .post(
+          _uri('/api/v1/education/'),
+          headers: _headers(token),
+          body: jsonEncode(education.toJson()),
+        )
+        .timeout(_timeout);
+    _ensureSuccess(response);
+    return Education.fromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
   Future<String> obtainToken(String username, String password) async {
     final response = await _client
         .post(
@@ -88,7 +116,7 @@ class ApiClient {
     final message = switch (response.statusCode) {
       400 => 'Data tidak valid. Periksa isian Anda.',
       401 => 'Sesi berakhir. Silakan login kembali.',
-      403 => 'Akun ini tidak memiliki izin untuk menambah proyek.',
+      403 => 'Akun ini tidak memiliki izin untuk menambah data.',
       _ => 'Permintaan gagal. Silakan coba lagi.',
     };
     throw ApiException(response.statusCode, message);
